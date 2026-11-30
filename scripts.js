@@ -37,11 +37,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const endDateInput = document.getElementById("endDate");
     const applyCustomPeriodButton = document.getElementById("applyCustomPeriod");
 
-    const memberButtons = document.querySelectorAll(".member-btn");
-    const typeButtons = document.querySelectorAll(".type-btn");
+    const memberSelect = document.getElementById("member");
+    const typeSelect = document.getElementById("type");
+    const toggleInputButton = document.getElementById("toggleInputButton");
+    const inputFormContent = document.getElementById("inputFormContent");
     const filterButtons = document.querySelectorAll(".filter-btn");
     const periodButtons = document.querySelectorAll(".period-btn");
     const summaryButtons = document.querySelectorAll(".summary-filter");
+
+    // 거래 등록 영역 접기 / 펼치기
+    toggleInputButton.addEventListener("click", function () {
+        const isExpanded = this.getAttribute("aria-expanded") === "true";
+        inputFormContent.hidden = isExpanded;
+        this.setAttribute("aria-expanded", String(!isExpanded));
+        this.setAttribute(
+            "aria-label",
+            isExpanded ? "거래 등록 영역 펼치기" : "거래 등록 영역 접기"
+        );
+    });
 
 
     // =====================================
@@ -384,18 +397,8 @@ document.addEventListener("DOMContentLoaded", function () {
     // 10. 사용자 선택
     // =====================================
 
-    memberButtons.forEach(function (button) {
-
-        button.addEventListener("click", function () {
-
-            selectedMember = this.dataset.member;
-
-            memberButtons.forEach(function (item) {
-                item.classList.remove("active");
-            });
-
-            this.classList.add("active");
-        });
+    memberSelect.addEventListener("change", function () {
+        selectedMember = this.value;
     });
 
 
@@ -403,26 +406,115 @@ document.addEventListener("DOMContentLoaded", function () {
     // 11. 수입 / 지출 선택
     // =====================================
 
-    typeButtons.forEach(function (button) {
+    typeSelect.addEventListener("change", function () {
+        selectedType = this.value;
+        updateCategories();
+        typeSelect.classList.toggle("expense-selected", selectedType === "expense");
+    });
 
-        button.addEventListener("click", function () {
 
-            selectedType = this.dataset.type;
+    // =====================================
+    // 커스텀 드롭다운 (둥근 모서리 / 다크-라임 테마)
+    // =====================================
 
-            typeButtons.forEach(function (item) {
-                item.classList.remove("active");
+    function createStyledDropdown(selectElement) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "custom-dropdown";
+
+        selectElement.parentNode.insertBefore(wrapper, selectElement);
+        wrapper.appendChild(selectElement);
+        selectElement.classList.add("native-select-hidden");
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "custom-dropdown-trigger";
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", "false");
+
+        const valueText = document.createElement("span");
+        const arrow = document.createElement("span");
+        arrow.className = "custom-dropdown-arrow";
+        arrow.textContent = "⌄";
+        trigger.append(valueText, arrow);
+
+        const menu = document.createElement("div");
+        menu.className = "custom-dropdown-menu";
+        menu.setAttribute("role", "listbox");
+        menu.hidden = true;
+
+        wrapper.append(trigger, menu);
+
+        function closeMenu() {
+            wrapper.classList.remove("open");
+            menu.hidden = true;
+            trigger.setAttribute("aria-expanded", "false");
+        }
+
+        function refresh() {
+            const selectedOption = selectElement.options[selectElement.selectedIndex];
+            valueText.textContent = selectedOption ? selectedOption.textContent : "선택";
+            menu.replaceChildren();
+
+            Array.from(selectElement.options).forEach(function (option) {
+                const item = document.createElement("button");
+                item.type = "button";
+                item.className = "custom-dropdown-option";
+                item.textContent = option.textContent;
+                item.setAttribute("role", "option");
+                item.setAttribute("aria-selected", String(option.value === selectElement.value));
+
+                if (option.value === selectElement.value) {
+                    item.classList.add("selected");
+                }
+
+                item.addEventListener("click", function () {
+                    selectElement.value = option.value;
+                    selectElement.dispatchEvent(new Event("change", { bubbles: true }));
+                    refresh();
+                    closeMenu();
+                    trigger.focus();
+                });
+
+                menu.appendChild(item);
+            });
+        }
+
+        trigger.addEventListener("click", function () {
+            const willOpen = menu.hidden;
+            document.querySelectorAll(".custom-dropdown.open").forEach(function (openDropdown) {
+                openDropdown.classList.remove("open");
+                const openMenu = openDropdown.querySelector(".custom-dropdown-menu");
+                const openTrigger = openDropdown.querySelector(".custom-dropdown-trigger");
+                if (openMenu) openMenu.hidden = true;
+                if (openTrigger) openTrigger.setAttribute("aria-expanded", "false");
             });
 
-            this.classList.add("active");
-
-            updateCategories();
+            if (willOpen) {
+                refresh();
+                wrapper.classList.add("open");
+                menu.hidden = false;
+                trigger.setAttribute("aria-expanded", "true");
+            }
         });
-    });
+
+        selectElement.addEventListener("change", refresh);
+        document.addEventListener("click", function (event) {
+            if (!wrapper.contains(event.target)) closeMenu();
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeMenu();
+        });
+
+        refresh();
+        return refresh;
+    }
 
 
     // =====================================
     // 12. 카테고리 변경
     // =====================================
+
+    let refreshCategoryDropdown = null;
 
     function updateCategories() {
 
@@ -456,6 +548,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         customCategoryInput.value = "";
         customCategoryInput.hidden = true;
+
+        if (refreshCategoryDropdown) {
+            refreshCategoryDropdown();
+        }
     }
 
 
@@ -474,6 +570,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     updateCategories();
+
+    // 메인 입력창의 사용자 / 거래 구분 / 카테고리 드롭다운 테마 적용
+    createStyledDropdown(memberSelect);
+    createStyledDropdown(typeSelect);
+    refreshCategoryDropdown = createStyledDropdown(categoryInput);
+
+    typeSelect.classList.toggle("expense-selected", selectedType === "expense");
 
 
     // =====================================
@@ -614,19 +717,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         alert(message);
 
-        target.focus();
-        target.style.border = "2px solid #C4E65B";
+        // 커스텀 드롭다운은 실제 select 대신 화면의 버튼에 포커스
+        const focusTarget = target.classList.contains("native-select-hidden")
+            ? target.parentElement.querySelector(".custom-dropdown-trigger")
+            : target;
+
+        focusTarget.focus();
+        focusTarget.style.border = "2px solid #C4E65B";
 
         function removeHighlight() {
-
-            target.style.border = "";
-
-            target.removeEventListener("input", removeHighlight);
-            target.removeEventListener("change", removeHighlight);
+            focusTarget.style.border = "";
+            focusTarget.removeEventListener("input", removeHighlight);
+            focusTarget.removeEventListener("change", removeHighlight);
+            focusTarget.removeEventListener("click", removeHighlight);
         }
 
-        target.addEventListener("input", removeHighlight);
-        target.addEventListener("change", removeHighlight);
+        focusTarget.addEventListener("input", removeHighlight);
+        focusTarget.addEventListener("change", removeHighlight);
+        focusTarget.addEventListener("click", removeHighlight);
     }
 
 

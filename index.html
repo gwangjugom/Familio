@@ -25,42 +25,53 @@
 
     <!-- 거래 등록 -->
     <section class="input-section">
-        <h2>거래 등록</h2>
-        <p class="section-description">수입과 지출 내역을 기록하세요.</p>
-
-        <div class="form-group">
-            <label>사용자</label>
-            <div class="member-options">
-                <button type="button" class="member-btn active" data-member="husband">👨 남편</button>
-                <button type="button" class="member-btn" data-member="wife">👩 아내</button>
-                <button type="button" class="member-btn" data-member="joint">👨‍👩‍👧 공동</button>
-            </div>
+        <div class="input-section-header">
+            <h2>거래 등록</h2>
+            <button type="button" id="toggleInputButton" class="input-toggle"
+                    aria-label="거래 등록 영역 접기" aria-expanded="true"
+                    aria-controls="inputFormContent">
+                <span class="toggle-knob"></span>
+            </button>
         </div>
 
-        <div class="form-row">
+        <div id="inputFormContent" class="input-form-content">
+        <p class="section-description">수입과 지출 내역을 기록하세요.</p>
+
+        <!-- 사용자 / 거래 날짜 -->
+        <div class="form-row form-row-top">
+            <div class="form-group">
+                <label for="member">사용자</label>
+                <select id="member">
+                    <option value="husband">👨 남편</option>
+                    <option value="wife">👩 아내</option>
+                    <option value="joint">👨‍👩‍👧 공동</option>
+                </select>
+            </div>
             <div class="form-group">
                 <label for="date">거래 날짜</label>
                 <input type="date" id="date">
             </div>
-
-            <div class="form-group">
-                <label>거래 구분</label>
-                <div class="type-options">
-                    <button type="button" class="type-btn income active" data-type="income">수입</button>
-                    <button type="button" class="type-btn expense" data-type="expense">지출</button>
-                </div>
-            </div>
         </div>
 
-        <div class="form-group">
-            <label for="category">카테고리</label>
-            <select id="category">
-                <option value="">카테고리 선택</option>
-            </select>
-            <input type="text" id="customCategory"
-                   class="custom-category-input"
-                   placeholder="카테고리를 직접 입력"
-                   maxlength="30" hidden>
+        <!-- 거래 구분 / 카테고리 -->
+        <div class="form-row form-row-category">
+            <div class="form-group">
+                <label for="type">거래 구분</label>
+                <select id="type" class="type-select">
+                    <option value="income">수입</option>
+                    <option value="expense">지출</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="category">카테고리</label>
+                <select id="category">
+                    <option value="">카테고리 선택</option>
+                </select>
+                <input type="text" id="customCategory"
+                       class="custom-category-input"
+                       placeholder="카테고리를 직접 입력"
+                       maxlength="30" hidden>
+            </div>
         </div>
 
         <div class="amount-submit-row">
@@ -75,6 +86,7 @@
             </div>
             <button type="button" id="addButton" class="add-button">+ 추가</button>
         </div>
+        </div><!-- /.input-form-content -->
     </section>
 
     <!-- 거래 내역 -->
