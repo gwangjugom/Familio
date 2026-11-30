@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAMILIO | 우리 가족 가계부</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div class="logo">FAMI<span>LIO</span></div>
+        <p>우리 가족의 스마트한 자산관리</p>
+    </header>
+
+    <!-- 전체 잔액 -->
+    <section class="global-balance">
+        <span>전체 잔액</span>
+        <strong id="globalBalance">0원</strong>
+        <small>전체 수입 - 전체 지출</small>
+    </section>
+
+    <!-- 거래 등록 -->
+    <section class="input-section">
+        <h2>거래 등록</h2>
+        <p class="section-description">수입과 지출 내역을 기록하세요.</p>
+
+        <div class="form-group">
+            <label>사용자</label>
+            <div class="member-options">
+                <button type="button" class="member-btn active" data-member="husband">👨 남편</button>
+                <button type="button" class="member-btn" data-member="wife">👩 아내</button>
+                <button type="button" class="member-btn" data-member="joint">👨‍👩‍👧 공동</button>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date">거래 날짜</label>
+                <input type="date" id="date">
+            </div>
+
+            <div class="form-group">
+                <label>거래 구분</label>
+                <div class="type-options">
+                    <button type="button" class="type-btn income active" data-type="income">수입</button>
+                    <button type="button" class="type-btn expense" data-type="expense">지출</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="category">카테고리</label>
+            <select id="category">
+                <option value="">카테고리 선택</option>
+            </select>
+            <input type="text" id="customCategory"
+                   class="custom-category-input"
+                   placeholder="카테고리를 직접 입력"
+                   maxlength="30" hidden>
+        </div>
+
+        <div class="amount-submit-row">
+            <div class="form-group amount-group">
+                <label for="amount">금액</label>
+                <div class="amount-input">
+                    <input type="text" id="amount"
+                           inputmode="numeric"
+                           placeholder="금액 입력">
+                    <span>원</span>
+                </div>
+            </div>
+            <button type="button" id="addButton" class="add-button">+ 추가</button>
+        </div>
+    </section>
+
+    <!-- 거래 내역 -->
+    <section class="list-section">
+
+        <div class="list-header">
+		<h2>거래 내역</h2>
+		<span id="transactionCount">전체 0건 · 수입 0건 · 지출 0건</span>
+	</div>
+
+        <!-- 기간 선택 -->
+        <div class="period-tabs">
+            <button type="button" class="period-btn active" data-period="daily">일간</button>
+            <button type="button" class="period-btn" data-period="weekly">주간</button>
+            <button type="button" class="period-btn" data-period="monthly">월간</button>
+            <button type="button" class="period-btn" data-period="custom">지정기간</button>
+        </div>
+
+        <!-- 기간 이동 -->
+        <div class="period-navigation" id="periodNavigation">
+            <button type="button" class="period-arrow" id="prevPeriod">‹</button>
+            <strong id="periodLabel"></strong>
+            <button type="button" class="period-arrow" id="nextPeriod">›</button>
+        </div>
+
+        <!-- 지정기간 -->
+        <div class="custom-period" id="customPeriod" hidden>
+            <div class="custom-date-field">
+                <label for="startDate">시작일</label>
+                <input type="date" id="startDate">
+            </div>
+            <span>~</span>
+            <div class="custom-date-field">
+                <label for="endDate">종료일</label>
+                <input type="date" id="endDate">
+            </div>
+            <button type="button" id="applyCustomPeriod">조회하기</button>
+        </div>
+
+        <!-- 기간별 잔액 / 수입 / 지출 -->
+        <div class="period-overview">
+
+            <div class="period-balance-card">
+                <span id="periodBalanceLabel">일간 잔액</span>
+                <strong id="periodBalance">0원</strong>
+                <small>선택 기간의 수입 - 지출</small>
+
+                <div id="periodWarning" class="period-warning" hidden>
+                    ⚠️ 지출이 수입보다 많아요!
+                </div>
+            </div>
+
+            <div class="summary-section">
+
+                <button type="button"
+                        class="summary-card income-summary summary-filter"
+                        data-summary-filter="income">
+                    <span>총수입</span>
+                    <strong id="totalIncome">0원</strong>
+                </button>
+
+                <button type="button"
+                        class="summary-card expense-summary summary-filter"
+                        data-summary-filter="expense">
+                    <span>총지출</span>
+                    <strong id="totalExpense">0원</strong>
+                </button>
+
+            </div>
+        </div>
+
+        <!-- 사용자 필터 -->
+        <div class="filter-options">
+            <button type="button" class="filter-btn active" data-filter="all">전체</button>
+            <button type="button" class="filter-btn" data-filter="husband">👨 남편</button>
+            <button type="button" class="filter-btn" data-filter="wife">👩 아내</button>
+            <button type="button" class="filter-btn" data-filter="joint">👨‍👩‍👧 공동</button>
+        </div>
+
+        <!-- 거래 목록 -->
+        <div id="transactionList"></div>
+
+        <div class="empty-list" id="emptyMessage" hidden>
+            <div class="empty-icon">＋</div>
+            <p id="emptyTitle">거래 내역이 없습니다.</p>
+            <span id="emptyDescription">새로운 거래를 등록해 보세요.</span>
+        </div>
+
+    </section>
+	<!-- 선택 기간 전체 삭제 -->
+	<div class="delete-period-wrap">
+		<button id="deletePeriodButton" class="delete-period-button">
+			🗑️ 선택 기간 거래 내역 전체 삭제
+		</button>
+	</div>
+
+
+    <footer>FAMILIO · FAMILY FINANCE</footer>
+
+</div>
+
+<script src="scripts.js"></script>
+</body>
+</html>
