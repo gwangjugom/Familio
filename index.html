@@ -6,23 +6,172 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FAMILIO | 우리 가족 가계부</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .auth-screen{max-width:430px;margin:8vh auto;padding:32px;background:#fff;border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.08)}
+        .auth-screen h1{margin:0 0 8px;color:#1D201B}.auth-screen p{color:#666;margin:0 0 24px}
+        .auth-screen label{display:block;font-weight:600;margin:14px 0 6px}.auth-screen input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #d9ddd2;border-radius:10px;font-size:16px}
+        .auth-actions{display:flex;gap:10px;margin-top:20px}.auth-actions button,.auth-logout{border:0;border-radius:10px;padding:13px 18px;font-weight:700;cursor:pointer}
+        .auth-actions button:first-child{background:#C4E65B;color:#1D201B;flex:1}.auth-actions button:last-child{background:#30352B;color:white;flex:1}
+        #authMessage{min-height:22px;margin-top:14px;font-size:14px;color:#a33}.auth-logout{background:#30352B;color:white;margin-left:auto;display:block;margin-bottom:14px}
+        [hidden]{display:none!important}
+    </style>
 </head>
 <body>
 
-<div class="container">
+<section id="authScreen" class="auth-screen" hidden>
+    <div class="logo">FAMI<span>LIO</span></div>
+    <h1 id="authTitle">로그인</h1>
+    <p id="authDescription">이메일과 비밀번호를 입력해 주세요.</p>
+    <form id="authForm">
+        <label for="authEmail">이메일</label>
+        <input id="authEmail" type="email" autocomplete="email" placeholder="이메일 주소" required>
+        <label for="authPassword">비밀번호</label>
+        <input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="비밀번호 (6자 이상)" required>
+        <div class="auth-actions">
+            <button type="submit" id="authSubmit">로그인</button>
+            <button type="button" id="authSignup">회원가입</button>
+        </div>
+    </form>
+    <div id="authMessage" role="status" aria-live="polite"></div>
+</section>
+
+<section id="accountSelectScreen" class="account-select-screen" hidden>
+    <div class="account-select-card">
+        <div class="logo">FAMI<span>LIO</span></div>
+        <h1>어떤 계정으로 시작할까요?</h1>
+        <p>이용할 계정 유형을 선택해 주세요.</p>
+        <div class="account-select-options">
+            <button type="button" class="account-select-option" data-select-account="personal">
+                <span class="account-select-icon">👤</span>
+                <span class="account-select-copy"><strong>개인 계정</strong><small>나의 수입·지출과 자산을 관리합니다.</small></span>
+                <span class="account-select-arrow">›</span>
+            </button>
+            <button type="button" class="account-select-option" data-select-account="family">
+                <span class="account-select-icon">👨‍👩‍👧</span>
+                <span class="account-select-copy"><strong>가족 계정</strong><small>남편·아내·공동 자산을 함께 관리합니다.</small></span>
+                <span class="account-select-arrow">›</span>
+            </button>
+        </div>
+        <p id="accountSelectMessage" class="account-select-message" role="status" aria-live="polite" hidden></p>
+        <button type="button" id="accountSelectLogout" class="account-select-logout">로그아웃</button>
+    </div>
+</section>
+
+<section id="familyCreateScreen" class="account-select-screen" hidden>
+    <div class="account-select-card family-create-card">
+        <div class="logo">FAMI<span>LIO</span></div>
+        <div id="familyCreateFormView">
+            <h1>가족 계정 만들기</h1>
+            <p>가족 계정 이름과 본인의 별명을 입력해 주세요.</p>
+            <form id="familyCreateForm" class="family-create-form">
+                <label for="familyWorkspaceName">가족 계정 이름</label>
+                <input id="familyWorkspaceName" type="text" maxlength="50" placeholder="예: 우리 가족" required>
+                <label for="familyCreatorNickname">내 별명</label>
+                <input id="familyCreatorNickname" type="text" maxlength="30" placeholder="예: 민석" required>
+                <button type="submit" id="familyCreateSubmit" class="family-create-submit">가족 계정 만들기</button>
+            </form>
+            <button type="button" id="showFamilyJoinButton" class="family-join-switch">초대 코드로 가족 계정에 가입하기</button>
+            <p id="familyCreateMessage" class="account-select-message" role="status" aria-live="polite" hidden></p>
+        </div>
+        <div id="familyJoinView" hidden>
+            <h1>가족 계정에 가입하기</h1>
+            <p>가족에게 받은 초대 코드와 사용할 별명을 입력해 주세요.</p>
+            <form id="familyJoinForm" class="family-create-form">
+                <label for="familyJoinInviteCode">초대 코드</label>
+                <input id="familyJoinInviteCode" type="text" maxlength="32" placeholder="초대 코드 입력" autocomplete="off" required>
+                <label for="familyJoinNickname">내 별명</label>
+                <input id="familyJoinNickname" type="text" maxlength="30" placeholder="예: 민석" required>
+                <button type="submit" id="familyJoinSubmit" class="family-create-submit">가족 계정 가입하기</button>
+            </form>
+            <p id="familyJoinMessage" class="account-select-message" role="status" aria-live="polite" hidden></p>
+            <button type="button" id="familyJoinBackToCreate" class="family-join-switch">가족 계정 새로 만들기</button>
+        </div>
+        <div id="familyCreateSuccessView" hidden>
+            <h1>가족 계정이 만들어졌어요!</h1>
+            <p>아래 초대 코드를 가족에게 전달해 주세요.</p>
+            <div class="family-invite-code-wrap">
+                <strong id="familyInviteCode"></strong>
+                <button type="button" id="familyInviteCopy">코드 복사</button>
+            </div>
+            <p id="familyInviteCopyMessage" class="family-invite-copy-message" role="status" aria-live="polite"></p>
+            <button type="button" id="familyCreateContinue" class="family-create-submit">가족 가계부 시작하기</button>
+        </div>
+        <button type="button" id="familyCreateBack" class="account-select-logout">계정 선택으로 돌아가기</button>
+    </div>
+</section>
+
+<div class="container" id="appContainer" hidden>
+    <div class="account-toolbar">
+        <span class="logged-in-email" id="loggedInEmail">👤 계정 확인 중...</span>
+        <div class="settings-wrap">
+            <button type="button" id="settingsButton" class="settings-button" aria-expanded="false" aria-controls="settingsPanel">⚙️ 설정</button>
+            <div id="settingsPanel" class="settings-panel" hidden>
+                <p class="settings-title">계정 유형</p>
+                <div class="settings-account-options">
+                    <button type="button" class="settings-account-btn active" data-account-mode="personal" aria-pressed="true">👤 개인 계정</button>
+                    <button type="button" class="settings-account-btn" data-account-mode="family" aria-pressed="false">👨‍👩‍👧 가족 계정</button>
+                </div>
+                <div id="familyInviteSettings" hidden>
+                    <div class="settings-divider"></div>
+                    <p class="settings-title">가족 초대</p>
+                    <button type="button" id="familyInviteManageButton" class="settings-account-btn">초대 코드 확인 / 새로 발급하기</button>
+                    <div id="familyInviteManageView" class="family-invite-manage-view" hidden>
+                        <p id="familyInviteManageCode" class="family-invite-manage-code">새 초대 코드를 만들어 주세요.</p>
+                        <button type="button" id="familyInviteManageCopy" class="settings-account-btn" disabled>코드 복사</button>
+                        <p id="familyInviteManageExpiry" class="family-invite-manage-expiry"></p>
+                        <p id="familyInviteManageMessage" class="family-invite-manage-message" role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+                <div class="settings-divider"></div>
+                <button type="button" id="logoutButton" class="settings-logout">로그아웃</button>
+            </div>
+        </div>
+    </div>
 
     <header class="header">
         <div class="logo">FAMI<span>LIO</span></div>
         <p>우리 가족의 스마트한 자산관리</p>
     </header>
 
-    <!-- 전체 잔액 -->
+    <!-- 상단 계정 선택 -->
+    <div class="filter-options account-options" aria-label="계정 선택">
+        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" class="filter-btn" data-filter="husband" aria-pressed="false">👨 남편</button>
+        <button type="button" class="filter-btn" data-filter="wife" aria-pressed="false">👩 아내</button>
+        <button type="button" class="filter-btn" data-filter="joint" aria-pressed="false">👨‍👩‍👧 공동</button>
+    </div>
+
+    <!-- 가족 통합 자산 현황 -->
     <section class="global-balance">
-        <span>전체 잔액</span>
+        <div class="global-balance-heading">
+            <span>우리 가족 순자산</span>
+            <small>총자산 - 총부채</small>
+        </div>
         <strong id="globalBalance">0원</strong>
-        <small>전체 수입 - 전체 지출</small>
+        <div class="global-balance-summary">
+            <div class="global-balance-total">
+                <span>총자산</span>
+                <strong id="globalTotalAssets">0원</strong>
+            </div>
+            <div class="global-balance-total">
+                <span>총부채</span>
+                <strong id="globalTotalDebts">0원</strong>
+            </div>
+        </div>
+        <div class="global-balance-breakdown">
+            <div><span>💵 보유 현금</span><strong id="globalCashAssets">0원</strong></div>
+            <div><span>🏦 기타 금융자산</span><strong id="globalOtherAssets">0원</strong></div>
+        </div>
     </section>
 
+    <nav class="main-tabs" aria-label="자산 관리 메뉴">
+        <button type="button" class="main-tab active" data-view="transactions">거래 내역</button>
+        <button type="button" class="main-tab" data-view="assets">자산 관리</button>
+        <button type="button" class="main-tab" data-view="payments">결제수단 관리</button>
+        <button type="button" class="main-tab" data-view="debts">부채 관리</button>
+    </nav>
+
+    <div id="transactionsView" class="main-view">
     <!-- 거래 등록 -->
     <section class="input-section">
         <div class="input-section-header">
@@ -37,24 +186,13 @@
         <div id="inputFormContent" class="input-form-content">
         <p class="section-description">수입과 지출 내역을 기록하세요.</p>
 
-        <!-- 사용자 / 거래 날짜 -->
-        <div class="form-row form-row-top">
-            <div class="form-group">
-                <label for="member">사용자</label>
-                <select id="member">
-                    <option value="husband">👨 남편</option>
-                    <option value="wife">👩 아내</option>
-                    <option value="joint">👨‍👩‍👧 공동</option>
-                </select>
-            </div>
+        <!-- 첫 번째 줄: 거래 날짜 / 거래 구분 / 카테고리 -->
+        <div class="form-row form-row-input">
             <div class="form-group">
                 <label for="date">거래 날짜</label>
                 <input type="date" id="date">
             </div>
-        </div>
 
-        <!-- 거래 구분 / 카테고리 -->
-        <div class="form-row form-row-category">
             <div class="form-group">
                 <label for="type">거래 구분</label>
                 <select id="type" class="type-select">
@@ -62,6 +200,7 @@
                     <option value="expense">지출</option>
                 </select>
             </div>
+
             <div class="form-group">
                 <label for="category">카테고리</label>
                 <select id="category">
@@ -74,7 +213,18 @@
             </div>
         </div>
 
+        <!-- 두 번째 줄: 결제 수단 / 금액 입력 / 추가 버튼 -->
         <div class="amount-submit-row">
+            <div class="form-group payment-method-group">
+                <label for="paymentMethod">결제 수단 / 등록 계좌·카드</label>
+                <select id="paymentMethod">
+                    <option value="">선택</option>
+                    <option value="cash">현금</option>
+                    <option value="debit">체크카드</option>
+                    <option value="credit">신용카드</option>
+                    <option value="transfer">계좌이체</option>
+                </select>
+            </div>
             <div class="form-group amount-group">
                 <label for="amount">금액</label>
                 <div class="amount-input">
@@ -85,6 +235,14 @@
                 </div>
             </div>
             <button type="button" id="addButton" class="add-button">+ 추가</button>
+        </div>
+
+        <!-- 세 번째 줄: 선택 입력 메모 -->
+        <div class="form-group memo-group">
+            <label for="memo">메모 <span class="optional-label">선택</span></label>
+            <input type="text" id="memo"
+                   placeholder="거래 관련 메모를 입력하세요 (선택사항)"
+                   maxlength="100">
         </div>
         </div><!-- /.input-form-content -->
     </section>
@@ -158,21 +316,14 @@
             </div>
         </div>
 
-        <!-- 사용자 필터 -->
-        <div class="filter-options">
-            <button type="button" class="filter-btn active" data-filter="all">전체</button>
-            <button type="button" class="filter-btn" data-filter="husband">👨 남편</button>
-            <button type="button" class="filter-btn" data-filter="wife">👩 아내</button>
-            <button type="button" class="filter-btn" data-filter="joint">👨‍👩‍👧 공동</button>
-        </div>
-
         <!-- 거래 목록 -->
         <div id="transactionList"></div>
 
         <div class="empty-list" id="emptyMessage" hidden>
-            <div class="empty-icon">＋</div>
-            <p id="emptyTitle">거래 내역이 없습니다.</p>
-            <span id="emptyDescription">새로운 거래를 등록해 보세요.</span>
+            <div class="empty-icon" aria-hidden="true">✎</div>
+            <p id="emptyTitle">첫 번째 거래를 기록해 보세요</p>
+            <span id="emptyDescription">수입과 지출을 기록하면 가족의 자산 흐름이 시작됩니다.</span>
+            <button type="button" id="emptyAddButton" class="empty-add-button">+ 거래 등록하기</button>
         </div>
 
     </section>
@@ -184,10 +335,73 @@
 	</div>
 
 
+    </div>
+
+    <section id="assetsView" class="main-view management-view" hidden>
+        <div class="management-heading"><div><h2>자산 관리</h2><p>현재 보유하고 있는 자산을 직접 등록하세요.</p></div></div>
+        <div class="net-worth-grid">
+            <div class="net-worth-card"><span>총자산</span><strong id="totalAssetsValue">0원</strong></div>
+            <div class="net-worth-card"><span>총부채</span><strong id="totalDebtsValue">0원</strong></div>
+            <div class="net-worth-card net-worth-main"><span>순자산</span><strong id="netWorthValue">0원</strong></div>
+        </div>
+        <form id="assetForm" class="management-form">
+            <h3>자산 등록</h3>
+            <div class="management-form-grid">
+                <label>자산 유형<select id="assetType" required><option value="checking">입출금 통장</option><option value="savings">예금·적금</option><option value="cash">현금</option><option value="investment">주식·펀드 등 투자자산</option><option value="other">기타 자산</option></select></label>
+                <label>소유자<select id="assetOwner" required><option value="husband">👨 남편</option><option value="wife">👩 아내</option><option value="joint">👨‍👩‍👧 공동</option></select></label>
+                <label>금융기관<input id="assetInstitution" type="text" maxlength="40" placeholder="예: 국민은행"></label>
+                <label>계좌명·상품명<input id="assetName" type="text" maxlength="60" placeholder="예: 생활비 통장" required></label>
+                <label class="wide-field">현재 잔액·평가금액<div class="management-amount"><input id="assetAmount" type="text" inputmode="numeric" placeholder="금액 입력" required><span>원</span></div></label>
+                <label class="wide-field">메모 <span class="optional-label">선택</span><input id="assetMemo" type="text" maxlength="100" placeholder="필요한 내용을 입력하세요"></label>
+            </div>
+            <button class="management-submit" type="submit">+ 자산 추가</button>
+        </form>
+        <div class="management-list-heading"><h3>등록된 자산</h3><span id="assetCount">0건</span></div>
+        <div id="assetList" class="management-list"></div>
+    </section>
+
+    <section id="paymentsView" class="main-view management-view" hidden>
+        <div class="management-heading"><div><h2>결제수단 관리</h2><p>체크카드와 신용카드를 등록하고 연결 계좌를 관리하세요.</p></div></div>
+        <form id="cardForm" class="management-form">
+            <h3>카드 등록</h3>
+            <div class="management-form-grid">
+                <label>카드 종류<select id="cardType" required><option value="debit">체크카드</option><option value="credit">신용카드</option></select></label>
+                <label>소유자<select id="cardOwner" required><option value="husband">👨 남편</option><option value="wife">👩 아내</option><option value="joint">👨‍👩‍👧 공동</option></select></label>
+                <label>카드사<input id="cardInstitution" type="text" maxlength="40" placeholder="예: 신한카드" required></label>
+                <label>카드 이름<input id="cardName" type="text" maxlength="60" placeholder="예: 주거래 체크카드" required></label>
+                <label id="cardLinkedAccountField" class="wide-field">연결 통장 <span class="optional-label" id="cardLinkedAccountOptional">체크카드 필수 · 신용카드 선택</span><select id="cardLinkedAccount" required><option value="">통장을 선택하세요</option></select></label>
+            </div>
+            <p class="card-form-note">체크카드는 연결된 입출금 통장의 잔액을 사용합니다. 신용카드는 카드별 미결제금이 부채로 자동 관리됩니다.</p>
+            <button class="management-submit" type="submit">+ 카드 추가</button>
+        </form>
+        <div class="management-list-heading"><h3>등록된 카드</h3><span id="cardCount">0건</span></div>
+        <div id="cardList" class="management-list"></div>
+    </section>
+
+    <section id="debtsView" class="main-view management-view" hidden>
+        <div class="management-heading"><div><h2>부채 관리</h2><p>대출 및 아직 납부하지 않은 금액을 직접 관리하세요.</p></div></div>
+        <div class="debt-total-card"><span>총부채</span><strong id="debtTotalOnly">0원</strong></div>
+        <form id="debtForm" class="management-form">
+            <h3>부채 등록</h3>
+            <div class="management-form-grid">
+                <label>부채 유형<select id="debtType" required><option value="creditLoan">신용대출</option><option value="mortgage">주택담보대출</option><option value="carInstallment">자동차 할부</option><option value="cardBalance">신용카드 미결제금</option><option value="other">기타 부채</option></select></label>
+                <label>소유자<select id="debtOwner" required><option value="husband">👨 남편</option><option value="wife">👩 아내</option><option value="joint">👨‍👩‍👧 공동</option></select></label>
+                <label>금융기관·카드사<input id="debtInstitution" type="text" maxlength="40" placeholder="예: 신한은행"></label>
+                <label>대출명·카드명<input id="debtName" type="text" maxlength="60" placeholder="예: 마이너스통장" required></label>
+                <label class="wide-field">현재 남은 금액<div class="management-amount"><input id="debtAmount" type="text" inputmode="numeric" placeholder="금액 입력" required><span>원</span></div></label>
+                <label class="wide-field">메모 <span class="optional-label">선택</span><input id="debtMemo" type="text" maxlength="100" placeholder="필요한 내용을 입력하세요"></label>
+            </div>
+            <button class="management-submit debt-submit" type="submit">+ 부채 추가</button>
+        </form>
+        <div class="management-list-heading"><h3>등록된 부채</h3><span id="debtCount">0건</span></div>
+        <div id="debtList" class="management-list"></div>
+    </section>
+
     <footer>FAMILIO · FAMILY FINANCE</footer>
 
 </div>
 
-<script src="scripts.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
 </body>
 </html>
